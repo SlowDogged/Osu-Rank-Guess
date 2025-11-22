@@ -114,7 +114,7 @@
 
     /* Dark mode styles */
     body.dark {
-      /* dark “paper” dots */
+      /* dark "paper" dots */
       background: #121212;
       background-image:
         radial-gradient(circle, #444 1px, transparent 1px),
@@ -144,7 +144,7 @@
       border: 1px solid #555;
     }
     body.dark #hints {
-      background: #4a3f1b;        /* darker “note” color */
+      background: #4a3f1b;        /* darker "note" color */
       border-color: #666;         /* softer border */
     }
     #hints li {
@@ -184,8 +184,8 @@
 
   <script>
     // ── CONFIG ─────────────────────────────────────────────────────────
-    const OSU_API_KEY = '1afe2d67d4fea6bdf58c5aeff3fd83e8c28be9d1';
-    const PROXY       = 'https://ordr-proxy.vnblemonade.workers.dev/?url=';
+    const OSU_API_KEY = '3502d68845b1806d5ec8734605c838ed28682459';
+    const PROXY       = 'https://yes.paraliyzedevo.workers.dev/?url=';
     const PAGE_SIZE   = 50;
     const MAX_PAGES   = 10;
     const MAX_TRIES   = 10;
@@ -210,15 +210,13 @@
 
     // ── HELPERS ────────────────────────────────────────────────────────
     async function fetchJson(url) {
-      const res = await fetch(PROXY + encodeURIComponent(url));
-      if (!res.ok) throw new Error('Proxy error ' + res.status);
-      return JSON.parse(await res.text());
-    }
+	  const res = await fetch(PROXY + encodeURIComponent(url));
+	  if (!res.ok) throw new Error('Proxy error ' + res.status);
+	  return JSON.parse(await res.text());
+	}
     async function getDirectLink(id) {
       try {
-        const res = await fetch(PROXY + encodeURIComponent(
-          `https://apis.issou.best/dynlink/ordr/gen?id=${id}`
-        ));
+        const res = await fetch(PROXY + encodeURIComponent(`https://apis.issou.best/dynlink/ordr/gen?id=${id}`));
         if (!res.ok) return null;
         return JSON.parse(await res.text()).url || null;
       } catch {
@@ -268,7 +266,15 @@
 
         document.getElementById('info').textContent = `${meta.username} – ${meta.title}`;
         document.getElementById('link').innerHTML = `<a href=\"${vidUrl}\" target=\"_blank\">🔗 Raw video</a>`;
-        document.getElementById('replay').src = vidUrl;
+        
+        const videoEl = document.getElementById('replay');
+        videoEl.src = vidUrl;
+        
+        // Handle video load errors
+        videoEl.onerror = () => {
+          console.warn('Video failed to load, but continuing with game');
+          document.getElementById('info').textContent += ' (Video may not load)';
+        };
 
         const u = await fetchJson(
           `https://osu.ppy.sh/api/get_user?k=${OSU_API_KEY}&u=${encodeURIComponent(meta.username)}`
